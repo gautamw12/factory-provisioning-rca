@@ -1,0 +1,44 @@
+faults:
+  duplicate_serial:
+    description: Partner retry loop re-binds the same serial with a new event_id and no Idempotency-Key
+    side: partner
+    params:
+      partner_id: us-lonestar
+      probability: 0.12
+      retry_delay_seconds: 3.0
+
+  expired_credential:
+    description: Line credential is not rotated and expires mid-shift
+    side: partner
+    params:
+      factory_site_id: ORK1
+      line_id: L03
+      fallback_probability: 0.3
+
+  schema_drift:
+    description: Firmware station update renames firmware_hash to fw_sha256 while still declaring schema 1.0
+    side: partner
+    params:
+      partner_id: apac-pearldelta
+
+  consumer_lag:
+    description: Ledger writes for one site slow down while that site ramps production
+    side: platform
+    params:
+      factory_site_id: MAA1
+      write_delay_ms: 60
+      ramp_factor: 2.0
+
+  pii_leak:
+    description: Station software starts writing technician emails and operator IDs into metadata.notes
+    side: partner
+    params:
+      partner_id: emea-moravia
+      probability: 0.25
+
+  recon_drift:
+    description: A share of activation commits is rolled back at a savepoint while the audit row is kept
+    side: platform
+    params:
+      event_type: device.activated
+      rate: 0.008

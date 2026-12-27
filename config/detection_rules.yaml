@@ -1,0 +1,44 @@
+interval_seconds: 15
+clear_after_seconds: 90
+
+rules:
+  duplicate_serial:
+    severity: SEV3
+    window_seconds: 120
+    threshold: 10
+    runbook: duplicate-serial
+    title: "Duplicate serial bindings from {partner_id}"
+
+  auth_failure_burst:
+    severity: SEV2
+    window_seconds: 60
+    threshold: 20
+    runbook: expired-partner-credential
+    title: "401/403 burst on {factory_site_id} {line_id}"
+
+  dlq_spike:
+    severity: SEV2
+    window_seconds: 120
+    threshold: 20
+    runbook: schema-drift-dlq
+    title: "{error_code} routing {partner_id} events to the DLQ"
+
+  consumer_lag:
+    severity: SEV2
+    threshold: 1500
+    runbook: consumer-lag
+    title: "Ledger writer lagging on {factory_site_id}"
+
+  pii_leak:
+    severity: SEV2
+    window_seconds: 120
+    threshold: 1
+    runbook: pii-leak
+    title: "PII detected in payloads from {partner_id}"
+
+  reconciliation_gap:
+    severity: SEV1
+    window_seconds: 900
+    threshold: 5
+    runbook: ledger-reconciliation-gap
+    title: "Accepted events missing from the ledger for {partner_id}"

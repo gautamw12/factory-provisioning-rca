@@ -1,0 +1,179 @@
+suite: Partner API contract 2.0
+brd: docs/brd/partner-api-v2.md
+fixtures: tests/fixtures/events.json
+pilot_partner: apac-pearldelta
+
+cases:
+  - id: UAT-V2-01
+    requirement: BR-01
+    title: Firmware event in contract 2.0 is accepted and stored under the existing ledger field
+    layer: contract
+    v2_enabled: true
+    event: firmware_verified_v2
+    expect:
+      result: accepted
+      canonical:
+        payload.firmware_hash: 3b1f0a9c5d7e2f4a6b8c0d1e3f5a7b9c1d3e5f7a9b0c2d4e6f8a0b1c3d5e7f90
+      canonical_absent:
+        - payload.fw_sha256
+
+  - id: UAT-V2-02
+    requirement: BR-01
+    title: Binding and activation events in contract 2.0 are accepted unchanged
+    layer: contract
+    v2_enabled: true
+    events: [serial_bound_v2, device_activated_v2]
+    expect:
+      result: accepted
+
+  - id: UAT-V2-03
+    requirement: BR-01
+    title: A 2.0 firmware event that still uses firmware_hash is rejected
+    layer: contract
+    v2_enabled: true
+    event: firmware_verified_v2
+    patch:
+      remove: [payload.fw_sha256]
+      set:
+        payload.firmware_hash: 3b1f0a9c5d7e2f4a6b8c0d1e3f5a7b9c1d3e5f7a9b0c2d4e6f8a0b1c3d5e7f90
+    expect:
+      result: rejected
+      error_code: SCHEMA_VIOLATION
+      detail_contains: [fw_sha256, firmware_hash]
+
+  - id: UAT-V2-04
+    requirement: BR-02
+    title: A partner enabled for 2.0 can keep sending 1.0 during the migration window
+    layer: contract
+    v2_enabled: true
+    events: [serial_bound_v1, firmware_verified_v1, device_activated_v1]
+    expect:
+      result: accepted
+
+  - id: UAT-V2-05
+    requirement: BR-03
+    title: A partner that is not enabled gets a version rejection that names the partner
+    layer: contract
+    v2_enabled: false
+    event: firmware_verified_v2
+    expect:
+      result: rejected
+      error_code: UNSUPPORTED_SCHEMA_VERSION
+      detail_contains: [apac-pearldelta, "2.0"]
+
+  - id: UAT-V2-06
+    requirement: BR-03
+    title: A version that was never published is rejected as unsupported, not as a schema error
+    layer: contract
+    v2_enabled: true
+    event: serial_bound_v2
+    patch:
+      set:
+        schema_version: "3.0"
+    expect:
+      result: rejected
+      error_code: UNSUPPORTED_SCHEMA_VERSION
+
+  - id: UAT-V2-07
+    requirement: BR-04
+    title: Contract 2.0 without an Idempotency-Key header is refused at the gateway
+    layer: gateway
+    event: serial_bound_v2
+    idempotency_key: false
+    expect:
+      status: 400
+      error_code: idempotency_key_required
+      produced: 0
+
+  - id: UAT-V2-08
+    requirement: BR-04
+    title: Contract 2.0 with an Idempotency-Key header is accepted at the gateway
+    layer: gateway
+    event: serial_bound_v2
+    idempotency_key: true
+    expect:
+      status: 200
+      produced: 1
+      header_present: idempotency_key
+
+  - id: UAT-V2-09
+    requirement: BR-04
+    title: The header stays optional on contract 1.0 so existing partners are not broken
+    layer: gateway
+    event: serial_bound_v1
+    idempotency_key: false
+    expect:
+      status: 200
+      produced: 1
+
+  - id: UAT-V2-10
+    requirement: BR-06
+    title: Free-text notes are not part of contract 2.0
+    layer: contract
+    v2_enabled: true
+    event: serial_bound_v2
+    patch:
+      set:
+        metadata.notes: rework signed off by line lead
+    expect:
+      result: rejected
+      error_code: SCHEMA_VIOLATION
+      detail_contains: [notes]
+
+  - id: UAT-V2-11
+    requirement: BR-06
+    title: operator_ref only accepts the opaque reference format
+    layer: contract
+    v2_enabled: true
+    event: firmware_verified_v2
+    patch:
+      set:
+        metadata.operator_ref: jana.novakova@moravia-precision.example
+    expect:
+      result: rejected
+      error_code: SCHEMA_VIOLATION
+      detail_contains: [operator_ref]
+
+  - id: UAT-V2-12
+    requirement: BR-07
+    title: Personal data in 1.0 notes is still masked before the payload is stored
+    layer: gateway
+    event: serial_bound_v1
+    idempotency_key: true
+    patch:
+      set:
+        metadata.notes: handover to OP-448213, questions to li.wei@pearldelta.example
+    expect:
+      status: 200
+      produced: 2
+      stored_excludes: [OP-448213, li.wei@pearldelta.example]
+      header_present: pii_redactions
+
+  - id: UAT-V2-13
+    requirement: BR-09
+    title: A 1.0 payload that uses the 2.0 field name is rejected with both field names in the error
+    layer: contract
+    v2_enabled: true
+    event: firmware_verified_drifted
+    expect:
+      result: rejected
+      error_code: SCHEMA_VIOLATION
+      detail_contains: ["'firmware_hash' is a required property", fw_sha256]
+
+stack_cases:
+  - id: UAT-V2-14
+    requirement: BR-05
+    title: Two deliveries with the same Idempotency-Key create one ledger record
+    procedure: docs/uat/uat-plan.md#uat-v2-14
+  - id: UAT-V2-15
+    requirement: BR-08
+    title: Rejected 2.0 events are quarantined and can be replayed after correction
+    procedure: docs/uat/uat-plan.md#uat-v2-15
+  - id: UAT-V2-16
+    requirement: BR-10
+    title: Disabling 2.0 for the pilot partner returns it to 1.0 only with no accepted event lost
+    procedure: docs/uat/uat-plan.md#uat-v2-16
+  - id: UAT-V2-17
+    requirement: BR-11
+    title: schema_version is visible per event in gateway logs and the receipt index
+    procedure: docs/uat/uat-plan.md#uat-v2-17

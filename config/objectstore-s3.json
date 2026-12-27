@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "provisioning",
+      "credentials": [
+        {
+          "accessKey": "provisioning",
+          "secretKey": "provisioning-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

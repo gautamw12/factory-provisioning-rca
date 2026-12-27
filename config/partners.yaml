@@ -1,0 +1,114 @@
+partners:
+  - partner_id: emea-halden
+    name: Halden Assembly Ltd
+    region: EMEA
+    country: IE
+    secret: dev-only-halden-7c1e4f9a2b6d8035e1f4
+    accepted_schema_versions: ["1.0"]
+    sla:
+      ledger_latency_p95_ms: 5000
+      min_success_rate_pct: 99.5
+      max_dlq_rate_pct: 0.5
+      support_tier: gold
+    sites:
+      - factory_site_id: ORK1
+        city: Cork
+        country: IE
+        timezone: Europe/Dublin
+        kafka_partition: 0
+        gdpr_scope: true
+        lines:
+          - {line_id: L01, devices_per_sec: 2.5, model_code: N41}
+          - {line_id: L02, devices_per_sec: 2.5, model_code: N41}
+          - {line_id: L03, devices_per_sec: 2.0, model_code: N43}
+
+  - partner_id: emea-moravia
+    name: Moravia Precision s.r.o.
+    region: EMEA
+    country: CZ
+    secret: dev-only-moravia-2a9d5c7e1f3b6840d9c2
+    accepted_schema_versions: ["1.0"]
+    sla:
+      ledger_latency_p95_ms: 5000
+      min_success_rate_pct: 99.5
+      max_dlq_rate_pct: 0.5
+      support_tier: gold
+    sites:
+      - factory_site_id: BRQ1
+        city: Brno
+        country: CZ
+        timezone: Europe/Prague
+        kafka_partition: 1
+        gdpr_scope: true
+        lines:
+          - {line_id: L01, devices_per_sec: 2.0, model_code: T90}
+          - {line_id: L02, devices_per_sec: 2.0, model_code: T90}
+
+  - partner_id: apac-pearldelta
+    name: Pearl Delta Devices Co.
+    region: APAC
+    country: CN
+    secret: dev-only-pearldelta-9e4b1d6f3a7c5028b4e1
+    accepted_schema_versions: ["1.0"]
+    sla:
+      ledger_latency_p95_ms: 4000
+      min_success_rate_pct: 99.7
+      max_dlq_rate_pct: 0.3
+      support_tier: platinum
+    sites:
+      - factory_site_id: SZX2
+        city: Shenzhen
+        country: CN
+        timezone: Asia/Shanghai
+        kafka_partition: 2
+        gdpr_scope: false
+        lines:
+          - {line_id: L01, devices_per_sec: 3.0, model_code: N41}
+          - {line_id: L02, devices_per_sec: 3.0, model_code: N41}
+          - {line_id: L03, devices_per_sec: 3.0, model_code: N43}
+          - {line_id: L04, devices_per_sec: 2.5, model_code: N43}
+
+  - partner_id: apac-coromandel
+    name: Coromandel Electronics Pvt Ltd
+    region: APAC
+    country: IN
+    secret: dev-only-coromandel-5f2c8a1e9d4b7306c7a5
+    accepted_schema_versions: ["1.0"]
+    sla:
+      ledger_latency_p95_ms: 4000
+      min_success_rate_pct: 99.5
+      max_dlq_rate_pct: 0.5
+      support_tier: gold
+    sites:
+      - factory_site_id: MAA1
+        city: Chennai
+        country: IN
+        timezone: Asia/Kolkata
+        kafka_partition: 3
+        gdpr_scope: false
+        lines:
+          - {line_id: L01, devices_per_sec: 2.5, model_code: T90}
+          - {line_id: L02, devices_per_sec: 2.5, model_code: T92}
+          - {line_id: L03, devices_per_sec: 2.5, model_code: T92}
+
+  - partner_id: us-lonestar
+    name: Lone Star Circuit Works Inc.
+    region: US
+    country: US
+    secret: dev-only-lonestar-8b3e6d1a4f9c2750e2d8
+    accepted_schema_versions: ["1.0"]
+    sla:
+      ledger_latency_p95_ms: 6000
+      min_success_rate_pct: 99.0
+      max_dlq_rate_pct: 1.0
+      support_tier: silver
+    sites:
+      - factory_site_id: AUS1
+        city: Austin
+        country: US
+        timezone: America/Chicago
+        kafka_partition: 4
+        gdpr_scope: false
+        lines:
+          - {line_id: L01, devices_per_sec: 2.0, model_code: N43}
+          - {line_id: L02, devices_per_sec: 2.0, model_code: T92}

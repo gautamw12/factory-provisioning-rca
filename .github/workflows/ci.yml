@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: python -m pytest
+      - run: shellcheck cli/*.sh
+      - run: docker compose config --quiet
+      - name: Contracts and dashboards are valid JSON
+        run: |
+          for file in contracts/*.json dashboards/grafana/dashboards/*.json tests/fixtures/*.json; do
+            python -m json.tool "$file" > /dev/null
+          done
